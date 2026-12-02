@@ -6,6 +6,7 @@ from sklearn.model_selection import train_test_split
 
 from predictive_maintenance.data.loader import load_dataset
 from predictive_maintenance.data.validation import validate_dataset
+from predictive_maintenance.models.metadata import ANOMALY_CONTAMINATION
 from predictive_maintenance.features.preprocessing import (
     FEATURE_COLUMNS,
     TARGET_COLUMN,
@@ -19,7 +20,6 @@ MODEL_DIR = PROJECT_ROOT / "models"
 ANOMALY_MODEL_PATH = MODEL_DIR / "anomaly_model.joblib"
 ANOMALY_PREPROCESSOR_PATH = MODEL_DIR / "anomaly_preprocessor.joblib"
 
-ANOMALY_CONTAMINATION = 0.10
 RANDOM_STATE = 42
 
 
