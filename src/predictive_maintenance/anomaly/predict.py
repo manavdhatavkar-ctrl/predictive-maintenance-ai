@@ -2,6 +2,7 @@ import joblib
 import pandas as pd
 from functools import lru_cache
 
+from predictive_maintenance.data.input_validation import validate_machine_input
 from predictive_maintenance.anomaly.detector import (
     ANOMALY_MODEL_PATH,
     ANOMALY_PREPROCESSOR_PATH,
@@ -30,6 +31,8 @@ def load_anomaly_preprocessor():
 
 
 def predict_anomaly(machine_data: dict) -> dict:
+    validate_machine_input(machine_data)
+
     model = load_anomaly_model()
     preprocessor = load_anomaly_preprocessor()
 
