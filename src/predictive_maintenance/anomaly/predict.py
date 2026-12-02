@@ -1,5 +1,6 @@
 import joblib
 import pandas as pd
+from functools import lru_cache
 
 from predictive_maintenance.anomaly.detector import (
     ANOMALY_MODEL_PATH,
@@ -8,9 +9,29 @@ from predictive_maintenance.anomaly.detector import (
 from predictive_maintenance.features.preprocessing import FEATURE_COLUMNS
 
 
+@lru_cache(maxsize=1)
+def load_anomaly_model():
+    if not ANOMALY_MODEL_PATH.exists():
+        raise FileNotFoundError(
+            f"Anomaly model not found: {ANOMALY_MODEL_PATH}"
+        )
+
+    return joblib.load(ANOMALY_MODEL_PATH)
+
+
+@lru_cache(maxsize=1)
+def load_anomaly_preprocessor():
+    if not ANOMALY_PREPROCESSOR_PATH.exists():
+        raise FileNotFoundError(
+            f"Anomaly preprocessor not found: {ANOMALY_PREPROCESSOR_PATH}"
+        )
+
+    return joblib.load(ANOMALY_PREPROCESSOR_PATH)
+
+
 def predict_anomaly(machine_data: dict) -> dict:
-    model = joblib.load(ANOMALY_MODEL_PATH)
-    preprocessor = joblib.load(ANOMALY_PREPROCESSOR_PATH)
+    model = load_anomaly_model()
+    preprocessor = load_anomaly_preprocessor()
 
     input_data = pd.DataFrame([machine_data])
     input_data = input_data[FEATURE_COLUMNS]
