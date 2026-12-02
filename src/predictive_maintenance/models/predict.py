@@ -2,9 +2,8 @@ import pandas as pd
 
 from predictive_maintenance.features.preprocessing import FEATURE_COLUMNS
 from predictive_maintenance.models.load import load_failure_model
+from predictive_maintenance.models.metadata import FAILURE_THRESHOLD
 
-
-FAILURE_THRESHOLD = 0.30
 
 
 def predict_failure(machine_data: dict) -> dict:
