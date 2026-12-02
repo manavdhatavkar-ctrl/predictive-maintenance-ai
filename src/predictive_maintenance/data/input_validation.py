@@ -5,6 +5,13 @@ EXPECTED_CATEGORICAL_VALUES = {
     "Type": {"L", "M", "H"}
 }
 
+NUMERIC_RANGES = {
+    "Air temperature [K]": (295.0, 305.0),
+    "Process temperature [K]": (305.0, 314.0),
+    "Rotational speed [rpm]": (1000.0, 3000.0),
+    "Torque [Nm]": (0.0, 80.0),
+    "Tool wear [min]": (0.0, 260.0),
+}
 
 def validate_machine_input(machine_data: dict) -> None:
     if not isinstance(machine_data, dict):
@@ -49,4 +56,13 @@ def validate_machine_input(machine_data: dict) -> None:
         if not isinstance(machine_data[feature], (int, float)):
             raise TypeError(
                 f"Feature '{feature}' must be numeric."
+            )
+
+    for feature, (minimum, maximum) in NUMERIC_RANGES.items():
+        value = machine_data[feature]
+
+        if not minimum <= value <= maximum:
+            raise ValueError(
+                f"Feature '{feature}' is outside the expected range "
+                f"[{minimum}, {maximum}]. Received: {value}"
             )
