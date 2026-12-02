@@ -1,5 +1,6 @@
 import pandas as pd
 
+from predictive_maintenance.data.input_validation import validate_machine_input
 from predictive_maintenance.features.preprocessing import FEATURE_COLUMNS
 from predictive_maintenance.models.load import load_failure_model
 from predictive_maintenance.models.metadata import FAILURE_THRESHOLD
@@ -7,6 +8,8 @@ from predictive_maintenance.models.metadata import FAILURE_THRESHOLD
 
 
 def predict_failure(machine_data: dict) -> dict:
+    validate_machine_input(machine_data)
+
     model = load_failure_model()
 
     input_data = pd.DataFrame([machine_data])
