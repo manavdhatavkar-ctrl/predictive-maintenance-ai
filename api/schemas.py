@@ -65,3 +65,8 @@ class ModelInfoResponse(BaseModel):
     anomaly_contamination: float
     features: list[str]
     target: str
+
+
+class ExplanationResponse(BaseModel):
+    base_value: float
+    feature_contributions: dict[str, float]
