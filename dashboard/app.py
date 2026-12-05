@@ -1,6 +1,6 @@
 import streamlit as st
 
-from dashboard.api_client import assess_machine
+from dashboard.api_client import assess_machine, get_model_info
 
 
 st.set_page_config(
@@ -181,3 +181,40 @@ else:
         "Enter the machine sensor readings and click "
         "'Assess Machine' to generate an assessment."
     )
+
+
+st.sidebar.divider()
+st.sidebar.header("Model Information")
+
+try:
+    model_info = get_model_info()
+
+    st.sidebar.caption("Model Architecture")
+
+    st.sidebar.write(model_info["model_name"])
+
+    st.sidebar.metric(
+        "Model Version",
+        model_info["model_version"],
+    )
+
+    st.sidebar.metric(
+        "Failure Threshold",
+        f'{model_info["failure_threshold"]:.0%}',
+    )
+
+    st.sidebar.metric(
+        "Anomaly Contamination",
+        f'{model_info["anomaly_contamination"]:.0%}',
+    )
+
+    with st.sidebar.expander("Input Features"):
+        for feature in model_info["features"]:
+            st.write(f"• {feature}")
+
+    st.sidebar.caption(
+        f'Target: {model_info["target"]}'
+    )
+
+except RuntimeError as error:
+    st.sidebar.warning(str(error))
