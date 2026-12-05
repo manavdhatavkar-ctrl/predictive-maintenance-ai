@@ -40,3 +40,28 @@ class MachineInput(BaseModel):
         ge=0.0,
         le=260.0,
     )
+
+
+class FailurePredictionResponse(BaseModel):
+    failure_probability: float
+    prediction: int
+    risk: Literal["Low", "Medium", "High"]
+
+
+class AnomalyResponse(BaseModel):
+    is_anomaly: bool
+    anomaly_score: float
+
+
+class AssessmentResponse(BaseModel):
+    failure: FailurePredictionResponse
+    anomaly: AnomalyResponse
+
+
+class ModelInfoResponse(BaseModel):
+    model_name: str
+    model_version: str
+    failure_threshold: float
+    anomaly_contamination: float
+    features: list[str]
+    target: str
