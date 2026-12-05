@@ -3,8 +3,10 @@ from fastapi import FastAPI
 from api.schemas import (
     MachineInput,
     FailurePredictionResponse,
+    AnomalyResponse
 )
 from predictive_maintenance.models.predict import predict_failure
+from predictive_maintenance.anomaly.predict import predict_anomaly
 
 
 app = FastAPI(
@@ -34,5 +36,17 @@ def predict(machine: MachineInput):
     machine_data = machine.model_dump(by_alias=True)
 
     result = predict_failure(machine_data)
+
+    return result
+
+
+@app.post(
+    "/anomaly",
+    response_model=AnomalyResponse,
+)
+def detect_anomaly(machine: MachineInput):
+    machine_data = machine.model_dump(by_alias=True)
+
+    result = predict_anomaly(machine_data)
 
     return result
