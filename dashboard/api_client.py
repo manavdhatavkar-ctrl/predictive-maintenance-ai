@@ -60,3 +60,33 @@ def get_model_info() -> dict:
         raise RuntimeError(
             f"API returned an error: {error.response.text}"
         )
+
+
+def get_failure_explanation(machine_data: dict) -> dict:
+    endpoint = f"{API_BASE_URL}/explain"
+
+    try:
+        response = requests.post(
+            endpoint,
+            json=machine_data,
+            timeout=30,
+        )
+
+        response.raise_for_status()
+
+        return response.json()
+
+    except requests.exceptions.Timeout:
+        raise RuntimeError(
+            "SHAP explanation request timed out."
+        )
+
+    except requests.exceptions.ConnectionError:
+        raise RuntimeError(
+            "Cannot connect to the FastAPI server."
+        )
+
+    except requests.exceptions.HTTPError as error:
+        raise RuntimeError(
+            f"API returned an error: {error.response.text}"
+        )
