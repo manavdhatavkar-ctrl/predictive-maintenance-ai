@@ -4,11 +4,20 @@ from api.schemas import (
     MachineInput,
     FailurePredictionResponse,
     AnomalyResponse,
-    AssessmentResponse
+    AssessmentResponse,
+    ModelInfoResponse
 )
 from predictive_maintenance.models.predict import predict_failure
 from predictive_maintenance.models.assessment import assess_machine
 from predictive_maintenance.anomaly.predict import predict_anomaly
+from predictive_maintenance.models.metadata import (
+    MODEL_NAME,
+    MODEL_VERSION,
+    FAILURE_THRESHOLD,
+    ANOMALY_CONTAMINATION,
+    FEATURE_COLUMNS,
+    TARGET_COLUMN,
+)
 
 
 app = FastAPI(
@@ -35,6 +44,21 @@ def health_check():
     return {
         "status": "healthy",
         "service": "Predictive Maintenance AI API",
+    }
+
+
+@app.get(
+    "/model-info",
+    response_model=ModelInfoResponse,
+)
+def model_info():
+    return {
+        "model_name": MODEL_NAME,
+        "model_version": MODEL_VERSION,
+        "failure_threshold": FAILURE_THRESHOLD,
+        "anomaly_contamination": ANOMALY_CONTAMINATION,
+        "features": FEATURE_COLUMNS,
+        "target": TARGET_COLUMN,
     }
 
 
