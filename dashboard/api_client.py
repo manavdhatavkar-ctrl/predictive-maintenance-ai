@@ -33,3 +33,30 @@ def assess_machine(machine_data: dict) -> dict:
         raise RuntimeError(
             f"API returned an error: {error.response.text}"
         )
+
+
+def get_model_info() -> dict:
+    endpoint = f"{API_BASE_URL}/model-info"
+
+    try:
+        response = requests.get(
+            endpoint,
+            timeout=10,
+        )
+
+        response.raise_for_status()
+
+        return response.json()
+
+    except requests.exceptions.Timeout:
+        raise RuntimeError("Model information request timed out.")
+
+    except requests.exceptions.ConnectionError:
+        raise RuntimeError(
+            "Cannot connect to the FastAPI server."
+        )
+
+    except requests.exceptions.HTTPError as error:
+        raise RuntimeError(
+            f"API returned an error: {error.response.text}"
+        )
