@@ -1,5 +1,7 @@
 import streamlit as st
 
+from dashboard.api_client import assess_machine
+
 
 st.set_page_config(
     page_title="Predictive Maintenance AI",
@@ -10,19 +12,172 @@ st.set_page_config(
 
 
 st.title("🏭 Predictive Maintenance AI")
+st.subheader("Machine Failure Prediction & Anomaly Detection")
 
 st.markdown(
-    """
-    ### Machine Failure Prediction & Anomaly Detection
-
-    An intelligent machine monitoring system powered by
-    XGBoost and Isolation Forest.
-    """
+    "Enter machine operating parameters to assess "
+    "failure risk and detect unusual machine behavior."
 )
 
 st.divider()
 
-st.info(
-    "Dashboard initialized successfully. "
-    "Machine assessment functionality is coming next."
+
+st.sidebar.header("Machine Configuration")
+
+machine_type = st.sidebar.selectbox(
+    "Machine Type",
+    options=["L", "M", "H"],
+    help="L = Low, M = Medium, H = High product quality type.",
 )
+
+
+st.header("Machine Sensor Parameters")
+
+col1, col2 = st.columns(2)
+
+with col1:
+    air_temperature = st.number_input(
+        "Air Temperature (K)",
+        min_value=295.0,
+        max_value=305.0,
+        value=298.9,
+        step=0.1,
+    )
+
+    rotational_speed = st.number_input(
+        "Rotational Speed (rpm)",
+        min_value=1000,
+        max_value=3000,
+        value=2737,
+        step=1,
+    )
+
+    tool_wear = st.number_input(
+        "Tool Wear (min)",
+        min_value=0,
+        max_value=260,
+        value=142,
+        step=1,
+    )
+
+with col2:
+    process_temperature = st.number_input(
+        "Process Temperature (K)",
+        min_value=305.0,
+        max_value=314.0,
+        value=310.2,
+        step=0.1,
+    )
+
+    torque = st.number_input(
+        "Torque (Nm)",
+        min_value=0.0,
+        max_value=80.0,
+        value=8.8,
+        step=0.1,
+    )
+
+
+st.divider()
+
+
+if st.button(
+    "Assess Machine",
+    type="primary",
+    use_container_width=True,
+):
+    machine_data = {
+        "Type": machine_type,
+        "Air temperature [K]": air_temperature,
+        "Process temperature [K]": process_temperature,
+        "Rotational speed [rpm]": rotational_speed,
+        "Torque [Nm]": torque,
+        "Tool wear [min]": tool_wear,
+    }
+
+    with st.spinner("Analyzing machine operating conditions..."):
+        try:
+            result = assess_machine(machine_data)
+
+            st.session_state["assessment_result"] = result
+
+        except RuntimeError as error:
+            st.error(str(error))
+
+
+if "assessment_result" in st.session_state:
+    result = st.session_state["assessment_result"]
+
+    failure = result["failure"]
+    anomaly = result["anomaly"]
+
+    st.divider()
+    st.header("Machine Assessment Results")
+
+    # Failure prediction results
+    st.subheader("Failure Prediction")
+
+    probability = failure["failure_probability"]
+    risk = failure["risk"]
+    prediction = failure["prediction"]
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric(
+            "Failure Probability",
+            f"{probability:.2%}",
+        )
+
+    with col2:
+        st.metric(
+            "Risk Level",
+            risk,
+        )
+
+    with col3:
+        st.metric(
+            "Failure Prediction",
+            "Failure" if prediction == 1 else "No Failure",
+        )
+
+    st.progress(min(max(probability, 0.0), 1.0))
+
+    if risk == "High":
+        st.error("High failure risk detected. Inspection is recommended.")
+    elif risk == "Medium":
+        st.warning("Moderate failure risk detected. Monitor the machine.")
+    else:
+        st.success("Low predicted failure risk.")
+
+    # Anomaly detection results
+    st.divider()
+    st.subheader("Anomaly Detection")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric(
+            "Anomaly Status",
+            "Anomaly Detected" if anomaly["is_anomaly"] else "Normal",
+        )
+
+    with col2:
+        st.metric(
+            "Anomaly Score",
+            f"{anomaly['anomaly_score']:.6f}",
+        )
+
+    if anomaly["is_anomaly"]:
+        st.warning(
+            "Unusual machine operating behavior detected. "
+            "Investigate the sensor readings."
+        )
+    else:
+        st.success("No anomaly detected by the Isolation Forest model.")
+
+else:
+    st.info(
+        "Enter the machine sensor readings and click "
+        "'Assess Machine' to generate an assessment."
+    )
