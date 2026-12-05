@@ -5,7 +5,8 @@ from api.schemas import (
     FailurePredictionResponse,
     AnomalyResponse,
     AssessmentResponse,
-    ModelInfoResponse
+    ModelInfoResponse,
+    ExplanationResponse
 )
 from predictive_maintenance.models.predict import predict_failure
 from predictive_maintenance.models.assessment import assess_machine
@@ -17,6 +18,12 @@ from predictive_maintenance.models.metadata import (
     ANOMALY_CONTAMINATION,
     FEATURE_COLUMNS,
     TARGET_COLUMN,
+)
+from predictive_maintenance.data.input_validation import (
+    validate_machine_input,
+)
+from predictive_maintenance.explainability.explainer import (
+    explain_failure_prediction,
 )
 
 
@@ -96,3 +103,18 @@ def assess(machine: MachineInput):
     result = assess_machine(machine_data)
 
     return result
+
+
+@app.post(
+    "/explain",
+    response_model=ExplanationResponse,
+    tags=["Explainability"],
+)
+def explain_machine(machine: MachineInput):
+    machine_data = machine.model_dump(by_alias=True)
+
+    validate_machine_input(machine_data)
+
+    explanation = explain_failure_prediction(machine_data)
+
+    return explanation
