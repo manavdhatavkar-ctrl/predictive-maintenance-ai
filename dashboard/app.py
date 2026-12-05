@@ -1,6 +1,11 @@
+import pandas as pd
 import streamlit as st
 
-from dashboard.api_client import assess_machine, get_model_info
+from dashboard.api_client import (
+    assess_machine, 
+    get_model_info,
+    get_failure_explanation
+)
 
 
 st.set_page_config(
@@ -100,6 +105,10 @@ if st.button(
             result = assess_machine(machine_data)
 
             st.session_state["assessment_result"] = result
+
+            explanation = get_failure_explanation(machine_data)
+
+            st.session_state["explanation_result"] = explanation
 
         except RuntimeError as error:
             st.error(str(error))
@@ -218,3 +227,60 @@ try:
 
 except RuntimeError as error:
     st.sidebar.warning(str(error))
+
+
+if "explanation_result" in st.session_state:
+    explanation = st.session_state["explanation_result"]
+
+    st.divider()
+    st.header("SHAP Model Explainability")
+
+    st.markdown(
+        """
+        Understand how individual sensor features influence
+        the XGBoost model's failure prediction.
+        """
+    )
+
+    st.metric(
+        "SHAP Base Value (Raw Margin)",
+        f'{explanation["base_value"]:.4f}',
+    )
+
+    contributions = explanation["feature_contributions"]
+
+    shap_df = pd.DataFrame(
+        {
+            "Feature": list(contributions.keys()),
+            "Contribution": list(contributions.values()),
+        }
+    )
+
+    shap_df = shap_df.sort_values(
+        "Contribution",
+        ascending=True,
+    )
+
+    st.subheader("Feature Contributions")
+
+    st.bar_chart(
+        shap_df.set_index("Feature"),
+        horizontal=True,
+    )
+
+    st.caption(
+        "Positive contributions increase the model's raw failure "
+        "score; negative contributions decrease it. "
+        "These values are not probability percentage points "
+        "or causal effects."
+    )
+
+    with st.expander("View exact SHAP values"):
+        st.dataframe(
+            shap_df.sort_values(
+                "Contribution",
+                ascending=False,
+            ),
+            use_container_width=True,
+            hide_index=True,
+        )
