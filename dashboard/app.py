@@ -249,9 +249,23 @@ if "explanation_result" in st.session_state:
 
     contributions = explanation["feature_contributions"]
 
+    feature_labels = {
+        "numerical__Torque [Nm]": "Torque (Nm)",
+        "numerical__Process temperature [K]": "Process Temperature (K)",
+        "numerical__Rotational speed [rpm]": "Rotational Speed (RPM)",
+        "numerical__Tool wear [min]": "Tool Wear (min)",
+        "numerical__Air temperature [K]": "Air Temperature (K)",
+        "categorical__Type_H": "Machine Type H",
+        "categorical__Type_L": "Machine Type L",
+        "categorical__Type_M": "Machine Type M",
+    }
+
     shap_df = pd.DataFrame(
         {
-            "Feature": list(contributions.keys()),
+            "Feature": [
+                feature_labels.get(name, name)
+                for name in contributions.keys()
+            ],
             "Contribution": list(contributions.values()),
         }
     )
