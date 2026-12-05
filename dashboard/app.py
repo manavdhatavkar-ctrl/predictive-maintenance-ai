@@ -251,10 +251,10 @@ if "explanation_result" in st.session_state:
 
     feature_labels = {
         "numerical__Torque [Nm]": "Torque (Nm)",
-        "numerical__Process temperature [K]": "Process Temperature (K)",
-        "numerical__Rotational speed [rpm]": "Rotational Speed (RPM)",
+        "numerical__Process temperature [K]": "Process Temp (K)",
+        "numerical__Rotational speed [rpm]": "Speed (RPM)",
         "numerical__Tool wear [min]": "Tool Wear (min)",
-        "numerical__Air temperature [K]": "Air Temperature (K)",
+        "numerical__Air temperature [K]": "Air Temp (K)",
         "categorical__Type_H": "Machine Type H",
         "categorical__Type_L": "Machine Type L",
         "categorical__Type_M": "Machine Type M",
